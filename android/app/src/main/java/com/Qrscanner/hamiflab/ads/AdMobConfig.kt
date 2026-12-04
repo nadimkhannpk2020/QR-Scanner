@@ -1,4 +1,4 @@
-package co.Qrscanner.Hamiflab.ads
+package com.Qrscanner.hamiflab.ads
 
 import android.content.Context
 import android.util.DisplayMetrics
@@ -7,7 +7,7 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.MobileAds
 
 /**
- * Centralized Google AdMob SDK configuration for Qr scanner (co.Qrscanner.Hamiflab).
+ * Centralized Google AdMob SDK configuration for Qr scanner (com.Qrscanner.hamiflab).
  *
  * Uses Google's official TEST Banner Ad Unit IDs by default.
  * Replace SCANNER_BANNER_AD_UNIT_ID and RESULT_BANNER_AD_UNIT_ID with your real

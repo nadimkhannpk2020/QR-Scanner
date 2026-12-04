@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base App Theme for Qr scanner (co.Qrscanner.Hamiflab) -->
+    <!-- Base App Theme for Qr scanner (com.Qrscanner.hamiflab) -->
     <style name="Theme.QRScanner" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:statusBarColor">#006B2C</item>
     </style>

@@ -1,9 +1,8 @@
-package co.Qrscanner.Hamiflab
+package com.Qrscanner.hamiflab
 
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
@@ -20,7 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
-import co.Qrscanner.Hamiflab.ads.AdMobConfig
+import com.Qrscanner.hamiflab.ads.AdMobConfig
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdView
 

@@ -1,7 +1,7 @@
 # Building Android APK & Play Store AAB — Qr scanner
 
 - **App Name:** `Qr scanner`
-- **Package Name:** `co.Qrscanner.Hamiflab`
+- **Package Name:** `com.Qrscanner.hamiflab`
 - **Developer:** `Created & Developed by Hamiflab`
 
 ---
@@ -60,5 +60,5 @@ Currently, **Google's official Test IDs** are enabled by default:
 
 Before publishing live, replace them with your real AdMob IDs in:
 1. `android/app/src/main/AndroidManifest.xml` (`com.google.android.gms.ads.APPLICATION_ID`)
-2. `android/app/src/main/java/co/Qrscanner/Hamiflab/ads/AdMobConfig.kt`
+2. `android/app/src/main/java/com/Qrscanner/hamiflab/ads/AdMobConfig.kt`
 3. `src/config/admobConfig.ts`

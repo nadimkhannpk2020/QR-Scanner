@@ -212,7 +212,7 @@ export function renderScannerScreenshotToCanvas(canvas: HTMLCanvasElement): void
   ctx.fillText('Qr scanner', 156, 144);
   ctx.fillStyle = '#3E4A3D';
   ctx.font = '400 26px "Instrument Sans", sans-serif';
-  ctx.fillText('co.Qrscanner.Hamiflab · Point camera at QR', 156, 186);
+  ctx.fillText('com.Qrscanner.hamiflab · Point camera at QR', 156, 186);
 
   // Create QR button
   ctx.fillStyle = '#BAECBC';
