@@ -1,0 +1,8 @@
+{
+	"appId": "com.hamiflabs.qrscanner",
+	"appName": "QR Scanner",
+	"webDir": "dist",
+	"android": {
+		"allowMixedContent": true
+	}
+}
