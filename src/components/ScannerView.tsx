@@ -8,6 +8,7 @@ import {
   playScanChime,
   triggerHaptic,
 } from '../utils/scanParser';
+import { AdMobBanner } from './AdMobBanner';
 import { AppLogo } from './AppLogo';
 
 interface ScannerViewProps {
@@ -19,6 +20,7 @@ interface ScannerViewProps {
   ) => { item: ScanItem; saved: boolean; duplicateSkipped: boolean };
   onOpenCreateQr: () => void;
   onOpenHistory: () => void;
+  onOpenResult: (item: ScanItem, saved: boolean) => void;
 }
 
 const SAMPLE_QR_PAYLOADS = [
@@ -44,6 +46,7 @@ export function ScannerView({
   onScanDetected,
   onOpenCreateQr,
   onOpenHistory,
+  onOpenResult,
 }: ScannerViewProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -106,8 +109,17 @@ export function ScannerView({
       });
       setCopiedResult(false);
       setImageError(null);
+      stopCamera();
+      onOpenResult(outcome.item, outcome.saved);
     },
-    [onScanDetected, settings.hapticsEnabled, settings.preventDuplicates, settings.soundEnabled]
+    [
+      onOpenResult,
+      onScanDetected,
+      settings.hapticsEnabled,
+      settings.preventDuplicates,
+      settings.soundEnabled,
+      stopCamera,
+    ]
   );
 
   const scanFrame = useCallback(() => {
@@ -251,12 +263,12 @@ export function ScannerView({
           <AppLogo size={38} variant="launcher" className="shrink-0 drop-shadow-xs" />
           <div className="flex flex-col min-w-0">
             <h1 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface truncate">
-              QR Scanner
+              Qr scanner
             </h1>
             <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
               {cameraActive
                 ? 'Point camera at a QR code'
-                : 'Quick Scan · Camera, image upload, or quick test'}
+                : 'Camera, image upload, or quick test'}
             </span>
           </div>
         </div>
@@ -273,7 +285,7 @@ export function ScannerView({
         </button>
       </header>
 
-      <div className="flex-1 px-gutter-lg lg:px-gutter-xl py-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <div className="flex-1 px-gutter-lg lg:px-gutter-xl pt-gutter-lg pb-8 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
         {/* Left / Primary Column: Live Viewfinder & Controls */}
         <section className="lg:col-span-7 flex flex-col gap-gutter-md">
           <div
@@ -583,6 +595,12 @@ export function ScannerView({
           </div>
         </section>
       </div>
+
+      {/* Policy-Safe Bottom Anchored AdMob Test Banner (Scanner Screen) */}
+      <AdMobBanner
+        placement="scannerScreen"
+        className="sticky bottom-[57px] md:bottom-0 z-20"
+      />
     </div>
   );
 }

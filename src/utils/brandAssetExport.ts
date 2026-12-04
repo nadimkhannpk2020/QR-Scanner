@@ -332,11 +332,11 @@ export function renderFeatureGraphicToCanvas(canvas: HTMLCanvasElement): void {
   ctx.save();
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '400 58px "Alata", "Instrument Sans", sans-serif';
-  ctx.fillText('QR Scanner', 432, 206);
+  ctx.fillText(BRAND_INFO.appName, 432, 206);
 
   ctx.fillStyle = '#BAECBC';
-  ctx.font = '600 32px "Instrument Sans", sans-serif';
-  ctx.fillText('Quick Scan', 432, 256);
+  ctx.font = '600 28px "Red Hat Mono", monospace';
+  ctx.fillText(BRAND_INFO.packageName, 432, 256);
 
   // Minimal hairline divider
   ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';

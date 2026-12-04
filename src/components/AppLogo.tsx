@@ -1,9 +1,9 @@
 import { useId } from 'react';
 
 export const BRAND_INFO = {
-  appName: 'QR Scanner – Quick Scan',
-  shortName: 'Quick Scan',
-  packageName: 'com.qrscanner.hamiflab',
+  appName: 'Qr scanner',
+  shortName: 'Qr scanner',
+  packageName: 'co.Qrscanner.Hamiflab',
   developerCredit: 'Created & Developed by Hamiflab',
   version: '1.0.0',
   palette: {

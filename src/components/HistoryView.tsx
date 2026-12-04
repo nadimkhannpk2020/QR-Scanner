@@ -10,6 +10,7 @@ interface HistoryViewProps {
   canUndoClear: boolean;
   onOpenScanner: () => void;
   onPreviewQr: (item: ScanItem) => void;
+  onInspectScan: (item: ScanItem) => void;
 }
 
 type FilterKind = 'all' | 'url' | 'text';
@@ -22,6 +23,7 @@ export function HistoryView({
   canUndoClear,
   onOpenScanner,
   onPreviewQr,
+  onInspectScan,
 }: HistoryViewProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -169,14 +171,18 @@ export function HistoryView({
                   >
                     <div className="flex flex-col gap-gutter-md">
                       <header className="flex items-start justify-between gap-gutter-sm">
-                        <div className="flex flex-col gap-gutter-xs min-w-0">
-                          <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">
+                        <button
+                          type="button"
+                          onClick={() => onInspectScan(item)}
+                          className="flex flex-col gap-gutter-xs min-w-0 text-left group"
+                        >
+                          <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface group-hover:text-light-primary dark:group-hover:text-dark-primary transition-colors truncate">
                             {item.title}
                           </h2>
                           <p className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
                             {item.timestamp}
                           </p>
-                        </div>
+                        </button>
                         <span
                           className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-md shrink-0 ${
                             item.isUrl
@@ -223,6 +229,17 @@ export function HistoryView({
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onInspectScan(item)}
+                          aria-label={`Open result details for ${item.title}`}
+                          title="View Scan Result"
+                          className="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors"
+                        >
+                          <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+                            visibility
+                          </span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => onPreviewQr(item)}

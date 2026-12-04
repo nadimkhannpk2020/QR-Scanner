@@ -4,6 +4,7 @@ import { AppLogo, BRAND_INFO } from './components/AppLogo';
 import { HistoryView } from './components/HistoryView';
 import { QrCodeModal } from './components/QrCodeModal';
 import { ScannerView } from './components/ScannerView';
+import { ScanResultView } from './components/ScanResultView';
 import { SettingsView } from './components/SettingsView';
 import { SplashScreen } from './components/SplashScreen';
 import type { AppSettings, AppTab, ScanItem } from './types/scan';
@@ -24,11 +25,16 @@ const NAV_ITEMS: { id: AppTab; label: string; icon: string }[] = [
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<AppTab>('history');
+  const [activeTab, setActiveTab] = useState<AppTab>('scanner');
   const [showSplash, setShowSplash] = useState(true);
   const [scans, setScans] = useState<ScanItem[]>(() => loadScans());
   const [clearedBackup, setClearedBackup] = useState<ScanItem[] | null>(null);
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [activeResult, setActiveResult] = useState<{
+    item: ScanItem;
+    saved: boolean;
+    source: 'Scanner' | 'History';
+  } | null>(null);
 
   const [qrModalState, setQrModalState] = useState<{
     isOpen: boolean;
@@ -68,8 +74,9 @@ export default function App() {
 
   // Keep page title synced with active view
   useEffect(() => {
-    const prefix =
-      activeTab === 'history'
+    const prefix = activeResult
+      ? 'Scan Result'
+      : activeTab === 'history'
         ? 'Scan History'
         : activeTab === 'scanner'
           ? 'Scanner'
@@ -77,7 +84,12 @@ export default function App() {
             ? 'About'
             : 'Settings';
     document.title = `${prefix} — ${BRAND_INFO.appName}`;
-  }, [activeTab]);
+  }, [activeTab, activeResult]);
+
+  const navigateTab = useCallback((tab: AppTab) => {
+    setActiveResult(null);
+    setActiveTab(tab);
+  }, []);
 
   const handleUpdateSettings = useCallback((patch: Partial<AppSettings>) => {
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -166,10 +178,10 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
-                  aria-current={active ? 'page' : undefined}
-                  onClick={() => setActiveTab(item.id)}
+                  aria-current={active && !activeResult ? 'page' : undefined}
+                  onClick={() => navigateTab(item.id)}
                   className={`w-full flex items-center justify-between gap-gutter-md px-gutter-md py-3 min-h-[44px] rounded-full font-label text-label-lg transition-colors whitespace-nowrap shrink-0 ${
-                    active
+                    active && !activeResult
                       ? 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container'
                       : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface'
                   }`}
@@ -235,14 +247,33 @@ export default function App() {
       {/* Main Content Shell */}
       <div className="flex-1 min-w-0 flex flex-col justify-between min-h-screen">
         <main className="flex-1 flex flex-col min-h-0">
-          {activeTab === 'history' && (
-            <HistoryView
-              scans={scans}
-              onDeleteScan={handleDeleteScan}
-              onClearAll={handleClearAll}
-              onUndoClear={handleUndoClear}
-              canUndoClear={Boolean(clearedBackup && scans.length === 0)}
-              onOpenScanner={() => setActiveTab('scanner')}
+          {activeResult ? (
+            <ScanResultView
+              item={activeResult.item}
+              isSaved={activeResult.saved}
+              sourceLabel={activeResult.source}
+              onBack={() => {
+                const targetTab = activeResult.source === 'History' ? 'history' : 'scanner';
+                setActiveResult(null);
+                setActiveTab(targetTab);
+              }}
+              onScanAnother={() => {
+                setActiveResult(null);
+                setActiveTab('scanner');
+              }}
+              onSaveToHistory={() => {
+                if (activeResult.saved) return;
+                const outcome = handleScanDetected(
+                  activeResult.item.payload,
+                  activeResult.item.title,
+                  true
+                );
+                setActiveResult({
+                  item: outcome.item,
+                  saved: true,
+                  source: activeResult.source,
+                });
+              }}
               onPreviewQr={(item) =>
                 setQrModalState({
                   isOpen: true,
@@ -251,36 +282,83 @@ export default function App() {
                   payload: item.payload,
                 })
               }
-            />
-          )}
-
-          {activeTab === 'scanner' && (
-            <ScannerView
-              settings={settings}
-              onScanDetected={handleScanDetected}
-              onOpenCreateQr={() =>
-                setQrModalState({
-                  isOpen: true,
-                  mode: 'create',
-                })
+              onDelete={
+                activeResult.saved
+                  ? (id) => {
+                      handleDeleteScan(id);
+                      setActiveResult(null);
+                      setActiveTab('history');
+                    }
+                  : undefined
               }
-              onOpenHistory={() => setActiveTab('history')}
             />
-          )}
+          ) : (
+            <>
+              {activeTab === 'history' && (
+                <HistoryView
+                  scans={scans}
+                  onDeleteScan={handleDeleteScan}
+                  onClearAll={handleClearAll}
+                  onUndoClear={handleUndoClear}
+                  canUndoClear={Boolean(clearedBackup && scans.length === 0)}
+                  onOpenScanner={() => navigateTab('scanner')}
+                  onPreviewQr={(item) =>
+                    setQrModalState({
+                      isOpen: true,
+                      mode: 'preview',
+                      title: item.title,
+                      payload: item.payload,
+                    })
+                  }
+                  onInspectScan={(item) =>
+                    setActiveResult({ item, saved: true, source: 'History' })
+                  }
+                />
+              )}
 
-          {activeTab === 'settings' && (
-            <SettingsView
-              settings={settings}
-              scans={scans}
-              onUpdateSettings={handleUpdateSettings}
-              onRestoreSamples={handleRestoreSamples}
-              onClearAll={handleClearAll}
-              onOpenAbout={() => setActiveTab('about')}
-            />
-          )}
+              {activeTab === 'scanner' && (
+                <ScannerView
+                  settings={settings}
+                  onScanDetected={handleScanDetected}
+                  onOpenCreateQr={() =>
+                    setQrModalState({
+                      isOpen: true,
+                      mode: 'create',
+                    })
+                  }
+                  onOpenHistory={() => navigateTab('history')}
+                  onOpenResult={(item, saved) =>
+                    setActiveResult({ item, saved, source: 'Scanner' })
+                  }
+                />
+              )}
 
-          {activeTab === 'about' && (
-            <AboutView onReplaySplash={() => setShowSplash(true)} />
+              {activeTab === 'settings' && (
+                <SettingsView
+                  settings={settings}
+                  scans={scans}
+                  onUpdateSettings={handleUpdateSettings}
+                  onRestoreSamples={handleRestoreSamples}
+                  onClearAll={handleClearAll}
+                  onOpenAbout={() => navigateTab('about')}
+                />
+              )}
+
+              {activeTab === 'about' && (
+                <AboutView
+                  onReplaySplash={() => setShowSplash(true)}
+                  onOpenLiveScanner={() => navigateTab('scanner')}
+                  onOpenLiveResult={() => {
+                    const sample = scans[0] ?? DEFAULT_SEED_SCANS[0];
+                    setActiveResult({
+                      item: sample,
+                      saved: Boolean(scans[0]),
+                      source: 'Scanner',
+                    });
+                  }}
+                />
+              )}
+            </>
           )}
         </main>
 
@@ -291,13 +369,13 @@ export default function App() {
         >
           <ul className="grid grid-cols-4 gap-gutter-xs">
             {NAV_ITEMS.map((item) => {
-              const active = activeTab === item.id;
+              const active = activeTab === item.id && !activeResult;
               return (
                 <li key={item.id}>
                   <button
                     type="button"
                     aria-current={active ? 'page' : undefined}
-                    onClick={() => setActiveTab(item.id)}
+                    onClick={() => navigateTab(item.id)}
                     className={`w-full flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs min-h-[48px] rounded-md transition-colors ${
                       active
                         ? 'text-light-primary dark:text-dark-primary'

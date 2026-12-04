@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppLogo, BRAND_INFO } from './AppLogo';
+import { ADMOB_CONFIG } from '../config/admobConfig';
 import {
   downloadAdaptiveBackgroundPng,
   downloadAdaptiveForegroundPng,
@@ -10,10 +11,18 @@ import {
   downloadSplashLogoPng,
   renderFeatureGraphicToCanvas,
 } from '../utils/brandAssetExport';
+import {
+  downloadResultScreenshotPng,
+  downloadScannerScreenshotPng,
+  renderResultScreenshotToCanvas,
+  renderScannerScreenshotToCanvas,
+} from '../utils/screenshotExport';
 import { copyTextToClipboard } from '../utils/scanParser';
 
 interface AboutViewProps {
   onReplaySplash: () => void;
+  onOpenLiveScanner: () => void;
+  onOpenLiveResult: () => void;
 }
 
 const BRAND_SWATCHES = [
@@ -24,22 +33,45 @@ const BRAND_SWATCHES = [
   { name: 'QR Obsidian', hex: '#0F1710', role: 'High-contrast QR finder & modules', darkText: false },
 ] as const;
 
-export function AboutView({ onReplaySplash }: AboutViewProps) {
+export function AboutView({
+  onReplaySplash,
+  onOpenLiveScanner,
+  onOpenLiveResult,
+}: AboutViewProps) {
   const featureCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const scannerShotRef = useRef<HTMLCanvasElement | null>(null);
+  const resultShotRef = useRef<HTMLCanvasElement | null>(null);
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
   const [copiedPkg, setCopiedPkg] = useState(false);
+  const [copiedAdId, setCopiedAdId] = useState<string | null>(null);
 
   useEffect(() => {
-    const drawBanner = () => {
+    const drawAllCanvases = () => {
       if (featureCanvasRef.current) {
         renderFeatureGraphicToCanvas(featureCanvasRef.current);
       }
+      if (scannerShotRef.current) {
+        renderScannerScreenshotToCanvas(scannerShotRef.current);
+      }
+      if (resultShotRef.current) {
+        renderResultScreenshotToCanvas(resultShotRef.current);
+      }
     };
-    drawBanner();
+    drawAllCanvases();
     if (document.fonts && document.fonts.ready) {
-      void document.fonts.ready.then(drawBanner);
+      void document.fonts.ready.then(drawAllCanvases);
     }
   }, []);
+
+  const handleCopyAdId = async (key: string, value: string) => {
+    const ok = await copyTextToClipboard(value);
+    if (ok) {
+      setCopiedAdId(key);
+      setTimeout(() => {
+        setCopiedAdId((curr) => (curr === key ? null : curr));
+      }, 1300);
+    }
+  };
 
   const handleCopyHex = async (hex: string) => {
     const ok = await copyTextToClipboard(hex);
@@ -247,7 +279,7 @@ export function AboutView({ onReplaySplash }: AboutViewProps) {
                   <AppLogo size={24} variant="notification" className="text-white shrink-0" />
                   <div className="min-w-0">
                     <p className="font-label text-label-md text-white truncate">
-                      QR Scanner – Quick Scan
+                      {BRAND_INFO.appName}
                     </p>
                     <p className="font-body text-body-sm text-white/70 truncate">
                       Monochrome status bar icon (24dp)
@@ -312,9 +344,214 @@ export function AboutView({ onReplaySplash }: AboutViewProps) {
             <div className="w-full overflow-hidden rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-primary">
               <canvas
                 ref={featureCanvasRef}
-                aria-label="Google Play Store 1024 by 500 feature graphic preview for QR Scanner – Quick Scan"
+                aria-label={`Google Play Store 1024 by 500 feature graphic preview for ${BRAND_INFO.appName}`}
                 className="block w-full h-auto"
               />
+            </div>
+          </section>
+
+          {/* Google AdMob Test Ads & 2 App Screenshots (Scanner + Result Screens) */}
+          <section className="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                Google AdMob Test Ads &amp; App Screenshots
+              </h2>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Policy-safe anchored bottom test banners on the Scanner Screen and Scan Result Screen. Replace these test IDs in one config file before Play Store release.
+              </p>
+            </div>
+
+            {/* Active Google Test IDs Summary */}
+            <div className="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant divide-y divide-light-outline-variant dark:divide-dark-outline-variant px-gutter-md">
+              {[
+                {
+                  key: 'appId',
+                  label: 'AdMob Test App ID',
+                  value: ADMOB_CONFIG.appId,
+                },
+                {
+                  key: 'scanner',
+                  label: 'Scanner Screen Test Banner ID',
+                  value: ADMOB_CONFIG.bannerAdUnitIds.scannerScreen,
+                },
+                {
+                  key: 'result',
+                  label: 'Scan Result Screen Test Banner ID',
+                  value: ADMOB_CONFIG.bannerAdUnitIds.resultScreen,
+                },
+              ].map((entry) => (
+                <div
+                  key={entry.key}
+                  className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-gutter-md"
+                >
+                  <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                    {entry.label}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyAdId(entry.key, entry.value)}
+                    className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-light-primary dark:text-dark-primary hover:underline text-left break-all"
+                  >
+                    <span>{entry.value}</span>
+                    <span className="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">
+                      {copiedAdId === entry.key ? 'check' : 'content_copy'}
+                    </span>
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            {/* 2 Exportable Screenshots Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+              {/* Screenshot 1: Scanner Screen */}
+              <div className="flex flex-col gap-gutter-md p-gutter-md rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant">
+                <div className="flex items-center justify-between gap-gutter-sm">
+                  <div>
+                    <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      Screenshot 1 · Scanner Screen
+                    </h3>
+                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                      1080 × 1920 px · Bottom Test Banner
+                    </p>
+                  </div>
+                </div>
+
+                <div className="w-full max-w-[300px] mx-auto overflow-hidden rounded-xl border border-light-outline-variant dark:border-dark-outline-variant shadow-sm bg-light-surface">
+                  <canvas
+                    ref={scannerShotRef}
+                    aria-label="Screenshot 1 showing QR Scanner screen with bottom AdMob test banner"
+                    className="block w-full h-auto"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+                  <button
+                    type="button"
+                    onClick={downloadScannerScreenshotPng}
+                    className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 min-h-[40px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-95 transition-opacity whitespace-nowrap shrink-0"
+                  >
+                    <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
+                      download
+                    </span>
+                    <span>Download PNG</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenLiveScanner}
+                    className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 min-h-[40px] rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
+                      open_in_new
+                    </span>
+                    <span>Live Screen</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Screenshot 2: Scan Result Screen */}
+              <div className="flex flex-col gap-gutter-md p-gutter-md rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant">
+                <div className="flex items-center justify-between gap-gutter-sm">
+                  <div>
+                    <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      Screenshot 2 · Result Screen
+                    </h3>
+                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+                      1080 × 1920 px · Bottom Test Banner
+                    </p>
+                  </div>
+                </div>
+
+                <div className="w-full max-w-[300px] mx-auto overflow-hidden rounded-xl border border-light-outline-variant dark:border-dark-outline-variant shadow-sm bg-light-surface">
+                  <canvas
+                    ref={resultShotRef}
+                    aria-label="Screenshot 2 showing Scan Result screen with bottom AdMob test banner"
+                    className="block w-full h-auto"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+                  <button
+                    type="button"
+                    onClick={downloadResultScreenshotPng}
+                    className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 min-h-[40px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:opacity-95 transition-opacity whitespace-nowrap shrink-0"
+                  >
+                    <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
+                      download
+                    </span>
+                    <span>Download PNG</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onOpenLiveResult}
+                    className="inline-flex items-center gap-gutter-xs px-gutter-md py-2 min-h-[40px] rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
+                      open_in_new
+                    </span>
+                    <span>Live Screen</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Android APK & Play Store AAB Packaging */}
+          <section className="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                Android APK &amp; Play Store AAB Build
+              </h2>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Preconfigured Android Gradle project and GitHub Actions workflow for{' '}
+                <span className="font-mono text-light-on-surface dark:text-dark-on-surface">
+                  {BRAND_INFO.packageName}
+                </span>
+                . Build locally in Android Studio or run the cloud workflow to download signed APK and AAB files.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
+              {[
+                {
+                  key: 'apk',
+                  title: 'Personal Install (.apk)',
+                  cmd: 'cd android && gradle assembleRelease',
+                  output: 'android/app/build/outputs/apk/release/app-release.apk',
+                },
+                {
+                  key: 'aab',
+                  title: 'Google Play Store (.aab)',
+                  cmd: 'cd android && gradle bundleRelease',
+                  output: 'android/app/build/outputs/bundle/release/app-release.aab',
+                },
+              ].map((target) => (
+                <div
+                  key={target.key}
+                  className="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs"
+                >
+                  <div className="flex items-center justify-between gap-gutter-sm">
+                    <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                      {target.title}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyAdId(target.key, target.cmd)}
+                      className="inline-flex items-center gap-1 font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline whitespace-nowrap shrink-0"
+                    >
+                      <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                        {copiedAdId === target.key ? 'check' : 'content_copy'}
+                      </span>
+                      <span>{copiedAdId === target.key ? 'Copied' : 'Copy'}</span>
+                    </button>
+                  </div>
+                  <code className="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface break-all">
+                    {target.cmd}
+                  </code>
+                  <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant break-all">
+                    {target.output}
+                  </span>
+                </div>
+              ))}
             </div>
           </section>
 
