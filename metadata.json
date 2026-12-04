@@ -1,0 +1,6 @@
+{
+  "name": "QR Scanner – Quick Scan",
+  "description": "Fast, local-first QR code scanner and on-device scan history manager with live camera, image upload, and QR code generator.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
